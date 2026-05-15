@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subly - Futuristic Subscription Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1><i class="fas fa-bolt"></i> Subly</h1>
+            </div>
+            <div class="stats-summary">
+                <div class="stat-item">
+                    <span class="label">Monthly Total</span>
+                    <span id="monthly-total" class="value">¥0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Annual Total</span>
+                    <span id="annual-total" class="value">¥0</span>
+                </div>
+            </div>
+            <button id="add-sub-btn" class="btn-primary">
+                <i class="fas fa-plus"></i> Add New
+            </button>
+        </header>
+
+        <main>
+            <section class="dashboard">
+                <div class="chart-container card">
+                    <h3>Spending Analysis</h3>
+                    <canvas id="category-chart"></canvas>
+                </div>
+                <div class="list-container">
+                    <div class="list-header">
+                        <h3>Your Subscriptions</h3>
+                        <div class="filters">
+                            <!-- Placeholder for future filters -->
+                        </div>
+                    </div>
+                    <div id="subscription-list" class="subscription-grid">
+                        <!-- Subscription cards will be rendered here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Add/Edit -->
+    <div id="sub-modal" class="modal">
+        <div class="modal-content card">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">Add Subscription</h2>
+            <form id="sub-form">
+                <input type="hidden" id="sub-id">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" required placeholder="Netflix, Spotify, etc.">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" required min="0" placeholder="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="cycle">Billing Cycle</label>
+                        <select id="cycle">
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Productivity">Productivity</option>
+                        <option value="Education">Education</option>
+                        <option value="Health">Health</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date">Next Billing Date</label>
+                    <input type="date" id="date">
+                </div>
+                <button type="submit" class="btn-submit">Save Subscription</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
