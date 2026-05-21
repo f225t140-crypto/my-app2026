@@ -3,253 +3,839 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SubscManager - サブスク最適化アプリ</title>
+  <title>サブスク最適化マスコットアプリ - お助けキツネの定額管理</title>
   <style>
-    /* 黒・白・赤・紫を基調としたスタイリッシュなUI */
     :root {
-      --bg-color: #0d0d0d;
-      --card-bg: #1a1a1a;
-      --text-color: #f2f2f2;
-      --primary: #8a2be2; /* 紫 */
-      --accent: #e63946;  /* 赤 */
-      --border: #333;
+      --bg-dark: #0f0f12;
+      --panel-bg: #18181c;
+      --card-bg: #22222a;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #a855f7;      /* 鮮やかな紫 */
+      --primary-hover: #c084fc;
+      --accent-red: #f43f5e;   /* 警告の赤・ピンク */
+      --accent-green: #10b981; /* 安全の緑 */
+      --border-color: #2e2e38;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
     }
 
     body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 20px 10px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    .container {
+    .app-container {
       width: 100%;
-      max-width: 600px;
+      max-width: 640px;
+      background-color: var(--panel-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      background: linear-gradient(to right, var(--primary), #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* タブ切り替え */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
     }
 
     /* マスコットエリア */
-    .mascot-area {
+    .mascot-box {
+      background: linear-gradient(135deg, #1e1b4b, #2e1065);
+      border-radius: 20px;
+      padding: 20px;
       display: flex;
       align-items: center;
-      gap: 15px;
-      margin-bottom: 30px;
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      gap: 16px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      position: relative;
+      overflow: hidden;
     }
 
-    .mascot-img {
-      width: 80px;
-      height: 80px;
-      background-color: var(--border);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
+    .mascot-avatar {
+      font-size: 3.5rem;
+      animation: float 3s ease-in-out infinite;
+      user-select: none;
+      min-width: 70px;
       text-align: center;
-      border: 2px solid var(--primary);
     }
 
-    .speech-bubble {
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .mascot-bubble {
+      background-color: var(--card-bg);
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.5;
       flex: 1;
-      background: #222;
-      padding: 15px;
-      border-radius: 8px;
-      border-left: 4px solid var(--primary);
-      font-weight: bold;
+      position: relative;
+      border: 1px solid var(--border-color);
     }
 
-    /* フォームエリア */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 20px;
-      background: var(--card-bg);
+    /* 家計簿サマリー */
+    .summary-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
       padding: 20px;
-      border-radius: 12px;
-    }
-
-    input {
-      padding: 10px;
-      background: #2a2a2a;
-      border: 1px solid var(--border);
-      color: white;
-      border-radius: 6px;
-    }
-
-    button {
-      padding: 12px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-      transition: opacity 0.2s;
-    }
-
-    button:hover {
-      opacity: 0.8;
-    }
-
-    /* サブスク一覧リスト */
-    .total-cost {
-      font-size: 1.2rem;
-      margin-bottom: 15px;
-      text-align: right;
-    }
-
-    .sub-item {
+      margin-bottom: 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--card-bg);
-      padding: 15px;
-      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .summary-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .summary-count {
+      font-size: 0.85rem;
+      background-color: rgba(168, 85, 247, 0.1);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    /* フォーム要素 */
+    .form-panel {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-color);
+    }
+
+    .form-panel h3 {
+      font-size: 1rem;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .platform-checkboxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-dark);
+      padding: 8px;
       border-radius: 8px;
-      border-left: 4px solid var(--primary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      user-select: none;
+      border: 1px solid transparent;
     }
 
-    .sub-item.warning {
-      border-left-color: var(--accent);
+    .check-label input {
+      cursor: pointer;
     }
 
-    .delete-btn {
-      background: var(--accent);
+    .primary-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* 一覧・カード */
+    .section-title {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--text-muted);
+    }
+
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .item-card.alert-unused {
+      border-left: 5px solid var(--accent-red);
+    }
+
+    .item-card.alert-renewal {
+      border-left: 5px solid #f59e0b; /* オレンジ */
+    }
+
+    .item-card.status-good {
+      border-left: 5px solid var(--accent-green);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .item-name {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .item-price {
+      font-weight: 800;
+      color: var(--text-main);
+      font-size: 1.1rem;
+    }
+
+    .card-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background-color: rgba(0,0,0,0.15);
       padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .badge.red { background-color: rgba(244, 63, 94, 0.15); color: var(--accent-red); }
+    .badge.orange { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+    .badge.green { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.2s;
+    }
+
+    .btn-cancel-guide {
+      background-color: rgba(244, 63, 94, 0.1);
+      color: var(--accent-red);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+
+    .btn-cancel-guide:hover {
+      background-color: rgba(244, 63, 94, 0.2);
+    }
+
+    .btn-delete {
+      background-color: #27272a;
+      color: var(--text-muted);
+    }
+
+    .btn-delete:hover {
+      background-color: #3f3f46;
+      color: var(--text-main);
+    }
+
+    /* 最適化レポート表示 */
+    .report-box {
+      background-color: rgba(168, 85, 247, 0.08);
+      border: 1px dashed var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .report-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .report-text {
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 40px 20px;
+      background-color: rgba(0,0,0,0.1);
+      border-radius: 16px;
+      border: 1px dashed var(--border-color);
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <!-- マスコットとセリフ -->
-    <div class="mascot-area">
-      <div class="mascot-img" id="mascot-img">キャラ<br>画像</div>
-      <div class="speech-bubble" id="speech-bubble">
-        ここにマスコットのアドバイスが表示されるよ！
+  <div class="app-container">
+    <header>
+      <h1>🦊 サブスク管理お助け狐</h1>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('subs')">サブスク管理</button>
+      <button class="tab-btn" onclick="switchTab('bookmarks')">作品最適化シミュレータ</button>
+    </div>
+
+    <div class="mascot-box">
+      <div class="mascot-avatar" id="mascot-face">🦊</div>
+      <div class="mascot-bubble" id="mascot-msg">
+        読み込み中コン...！
       </div>
     </div>
 
-    <!-- 登録フォーム -->
-    <div class="form-group">
-      <h3>新しいサブスクを登録</h3>
-      <input type="text" id="sub-name" placeholder="サービス名 (例: Netflix)">
-      <input type="number" id="sub-cost" placeholder="月額 (例: 1500)">
-      <label style="font-size: 0.9rem; color: #aaa;">最後に利用した日:</label>
-      <input type="date" id="sub-last-used">
-      <button onclick="addSubscription()">登録する</button>
+    <div id="tab-subs" class="tab-content active">
+      <div class="summary-card">
+        <div>
+          <div class="summary-title">今月の固定費合計</div>
+          <div class="summary-value" id="total-price">0円</div>
+        </div>
+        <div class="summary-count" id="sub-count">0個登録中</div>
+      </div>
+
+      <div class="form-panel">
+        <h3>➕ サブスクを追加する</h3>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="sub-name">サービス名</label>
+            <input type="text" id="sub-name" placeholder="例: Netflix, Spotify, U-NEXT">
+          </div>
+          <div class="form-group">
+            <label for="sub-price">月額料金 (円)</label>
+            <input type="number" id="sub-price" placeholder="例: 1490">
+          </div>
+          <div class="form-group">
+            <label for="sub-renewal">次回更新日 / 無料終了日</label>
+            <input type="date" id="sub-renewal">
+          </div>
+          <div class="form-group full-width">
+            <label for="sub-last-used">最後にこのサービスで作品を観た・使った日</label>
+            <input type="date" id="sub-last-used">
+          </div>
+        </div>
+        <button class="primary-btn" onclick="addSub()">このサブスクを登録する</button>
+      </div>
+
+      <div class="section-title">登録中のサブスク一覧</div>
+      <div class="list-container" id="subs-list">
+        </div>
     </div>
 
-    <!-- 合計金額とリスト -->
-    <div class="total-cost" id="total-cost">今月の合計: 0円</div>
-    <div id="sub-list"></div>
+    <div id="tab-bookmarks" class="tab-content">
+      
+      <div class="report-box">
+        <div class="report-title">💡 お助け狐の断捨離シミュレーション</div>
+        <div class="report-text" id="optimization-report">
+          作品をブックマークすると、現在入っているサブスクと照らし合わせて「本当に必要なサブスク」を自動計算するコン！
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <h3>🎬 観たい・聴きたい作品をメモ</h3>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="work-title">作品名 / アーティスト名</label>
+            <input type="text" id="work-title" placeholder="例: イカゲーム、あの話題のアニメ、お気に入りのバンド">
+          </div>
+          <div class="form-group full-width">
+            <label>配信されている（または検討中の）プラットフォーム</label>
+            <div class="platform-checkboxes">
+              <label class="check-label"><input type="checkbox" name="work-platform" value="Netflix"> Netflix</label>
+              <label class="check-label"><input type="checkbox" name="work-platform" value="Prime Video"> Prime Video</label>
+              <label class="check-label"><input type="checkbox" name="work-platform" value="U-NEXT"> U-NEXT</label>
+              <label class="check-label"><input type="checkbox" name="work-platform" value="Hulu"> Hulu</label>
+              <label class="check-label"><input type="checkbox" name="work-platform" value="Spotify"> Spotify</label>
+              <label class="check-label"><input type="checkbox" name="work-platform" value="Apple Music"> Apple Music</label>
+            </div>
+          </div>
+        </div>
+        <button class="primary-btn" onclick="addWork()">作品をブックマークする</button>
+      </div>
+
+      <div class="section-title">観たい作品ブックマークリスト</div>
+      <div class="list-container" id="works-list">
+        </div>
+    </div>
+
   </div>
 
   <script>
-    // LocalStorageからデータを取得（なければ空の配列）
-    let subscriptions = JSON.parse(localStorage.getItem('subs')) || [];
+    // データの初期化 (LocalStorageから読み込み)
+    let subs = JSON.parse(localStorage.getItem('fox_subs')) || [];
+    let works = JSON.parse(localStorage.getItem('fox_works')) || [];
+    let currentTab = 'subs';
 
-    // 画面の更新処理
-    function render() {
-      const listElement = document.getElementById('sub-list');
-      const totalElement = document.getElementById('total-cost');
-      const speechBubble = document.getElementById('speech-bubble');
+    // タブ切り替え
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
       
-      listElement.innerHTML = '';
-      let totalCost = 0;
-      let unusedCount = 0;
-      const today = new Date();
-
-      subscriptions.forEach((sub, index) => {
-        totalCost += Number(sub.cost);
-        let isWarning = false;
-
-        // 30日以上使っていないかチェック
-        if (sub.lastUsed) {
-          const lastDate = new Date(sub.lastUsed);
-          const diffDays = (today - lastDate) / (1000 * 60 * 60 * 24);
-          if (diffDays > 30) {
-            isWarning = true;
-            unusedCount++;
-          }
-        }
-
-        // リスト要素の生成
-        const item = document.createElement('div');
-        item.className = `sub-item ${isWarning ? 'warning' : ''}`;
-        item.innerHTML = `
-          <div>
-            <strong>${sub.name}</strong><br>
-            <span style="font-size: 0.8rem; color: #aaa;">
-              月額: ${sub.cost}円 | 最終利用: ${sub.lastUsed || '未設定'}
-            </span>
-            ${isWarning ? '<br><span style="color: var(--accent); font-size: 0.8rem;">⚠️ 1ヶ月以上使っていません！</span>' : ''}
-          </div>
-          <button class="delete-btn" onclick="deleteSubscription(${index})">削除</button>
-        `;
-        listElement.appendChild(item);
-      });
-
-      totalElement.innerText = `今月の合計: ${totalCost}円`;
-
-      // マスコットのロジック（状態に合わせてセリフと色を変化）
-      if (unusedCount > 0) {
-        speechBubble.innerText = `警告！1ヶ月以上放置してるサブスクが ${unusedCount} 個あるよ。解約を検討しよう！`;
-        speechBubble.style.borderLeftColor = 'var(--accent)';
-      } else if (totalCost > 5000) {
-        speechBubble.innerText = `今月は ${totalCost} 円かぁ。結構いってるから見直すのもアリかもね。`;
-        speechBubble.style.borderLeftColor = 'var(--primary)';
-      } else if (subscriptions.length === 0) {
-        speechBubble.innerText = `まずは利用しているサブスクを登録してみて！`;
-        speechBubble.style.borderLeftColor = 'var(--primary)';
-      } else {
-        speechBubble.innerText = `完璧な管理だね！無駄のないサブスクライフ！`;
-        speechBubble.style.borderLeftColor = 'var(--primary)';
-      }
+      event.target.classList.add('active');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      updateMascot();
     }
 
-    // サブスクの追加
-    function addSubscription() {
-      const name = document.getElementById('sub-name').value;
-      const cost = document.getElementById('sub-cost').value;
+    // サブスク追加
+    function addSub() {
+      const name = document.getElementById('sub-name').value.trim();
+      const price = parseInt(document.getElementById('sub-price').value);
+      const renewal = document.getElementById('sub-renewal').value;
       const lastUsed = document.getElementById('sub-last-used').value;
 
-      if (!name || !cost) {
-        alert('サービス名と月額は入力必須です！');
+      if (!name || isNaN(price)) {
+        alert('サービス名と正しい月額料金を入力してね！');
         return;
       }
 
-      subscriptions.push({ name, cost, lastUsed });
-      saveData();
-      
-      // 入力欄をクリア
+      subs.push({ id: Date.now(), name, price, renewal, lastUsed });
+      saveAndRender();
+
+      // フォームクリア
       document.getElementById('sub-name').value = '';
-      document.getElementById('sub-cost').value = '';
+      document.getElementById('sub-price').value = '';
+      document.getElementById('sub-renewal').value = '';
       document.getElementById('sub-last-used').value = '';
     }
 
-    // サブスクの削除
-    function deleteSubscription(index) {
-      subscriptions.splice(index, 1);
-      saveData();
+    // サブスク削除
+    function deleteSub(id) {
+      if(confirm('このサブスクの管理をやめるコン？')) {
+        subs = subs.filter(sub => sub.id !== id);
+        saveAndRender();
+      }
     }
 
-    // LocalStorageへ保存して再描画
-    function saveData() {
-      localStorage.setItem('subs', JSON.stringify(subscriptions));
-      render();
+    // 作品追加
+    function addWork() {
+      const title = document.getElementById('work-title').value.trim();
+      const checkboxes = document.querySelectorAll('input[name="work-platform"]:checked');
+      const platforms = Array.from(checkboxes).map(cb => cb.value);
+
+      if (!title) {
+        alert('作品名を入力してね！');
+        return;
+      }
+      if (platforms.length === 0) {
+        alert('配信されているプラットフォームを1つ以上チェックしてね！');
+        return;
+      }
+
+      works.push({ id: Date.now(), title, platforms });
+      
+      // チェックボックス初期化
+      checkboxes.forEach(cb => cb.checked = false);
+      document.getElementById('work-title').value = '';
+      
+      saveAndRender();
     }
 
-    // 初回読み込み時の描画
-    render();
+    // 作品削除
+    function deleteWork(id) {
+      works = works.filter(w => w.id !== id);
+      saveAndRender();
+    }
+
+    // 解約お助け検索へ誘導
+    function openCancelGuide(serviceName) {
+      const query = encodeURIComponent(`${serviceName} 解約 手順 方法`);
+      window.open(`https://www.google.com/search?q=${query}`, '_blank');
+    }
+
+    // 保存と再描画
+    function saveAndRender() {
+      localStorage.setItem('fox_subs', JSON.stringify(subs));
+      localStorage.setItem('fox_works', JSON.stringify(works));
+      renderSubs();
+      renderWorks();
+      updateMascot();
+      runOptimization();
+    }
+
+    // 日付の差分計算 (今日からの日数)
+    function getDaysDiff(dateStr) {
+      if (!dateStr) return null;
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const targetDate = new Date(dateStr);
+      targetDate.setHours(0,0,0,0);
+      const diffTime = targetDate - today;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    // サブスク一覧描画
+    function renderSubs() {
+      const container = document.getElementById('subs-list');
+      container.innerHTML = '';
+      
+      let total = 0;
+      subs.forEach(sub => total += sub.price);
+      document.getElementById('total-price').innerText = `${total.toLocaleString()}円`;
+      document.getElementById('sub-count').innerText = `${subs.length}個登録中`;
+
+      if (subs.length === 0) {
+        container.innerHTML = `<div class="empty-message">登録されているサブスクがありません。上のフォームから登録してね！</div>`;
+        return;
+      }
+
+      subs.forEach(sub => {
+        const lastUsedDiff = sub.lastUsed ? -getDaysDiff(sub.lastUsed) : null;
+        const renewalDiff = sub.renewal ? getDaysDiff(sub.renewal) : null;
+
+        let cardClass = 'status-good';
+        let badges = '';
+
+        // 判定条件: 30日以上不使用
+        if (lastUsedDiff !== null && lastUsedDiff >= 30) {
+          cardClass = 'alert-unused';
+          badges += `<span class="badge red">⚠️ 放置危険 (${lastUsedDiff}日間不使用)</span> `;
+        }
+
+        // 判定条件: 更新日まで3日以内
+        if (renewalDiff !== null && renewalDiff >= 0 && renewalDiff <= 3) {
+          cardClass = 'alert-renewal';
+          badges += `<span class="badge orange">📅 まもなく更新 (あと${renewalDiff}日)</span> `;
+        } else if (renewalDiff !== null && renewalDiff < 0) {
+          badges += `<span class="badge red">⚠️ 更新日を過ぎています</span> `;
+        }
+
+        if (badges === '') {
+          badges = `<span class="badge green">✨ アクティブに活用中</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = `item-card ${cardClass}`;
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <span class="item-name">${sub.name}</span>
+              <div>${badges}</div>
+            </div>
+            <span class="item-price">${sub.price.toLocaleString()}円<span style="font-size:0.7rem; font-weight:normal;">/月</span></span>
+          </div>
+          <div class="card-meta">
+            <div>最終利用: ${sub.lastUsed ? sub.lastUsed : '未設定'}</div>
+            <div>次回更新: ${sub.renewal ? sub.renewal : '未設定'}</div>
+          </div>
+          <div class="card-actions">
+            <button class="action-btn btn-cancel-guide" onclick="openCancelGuide('${sub.name}')">✂️ スパッと解約手順</button>
+            <button class="action-btn btn-delete" onclick="deleteSub(${sub.id})">削除</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // 作品一覧描画
+    function renderWorks() {
+      const container = document.getElementById('works-list');
+      container.innerHTML = '';
+
+      if (works.length === 0) {
+        container.innerHTML = `<div class="empty-message">見たい作品のブックマークがありません。</div>`;
+        return;
+      }
+
+      works.forEach(work => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        
+        let platformBadges = work.platforms.map(p => {
+          // 入っているサブスクに含まれるか判定
+          const isSubscribed = subs.some(s => s.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(s.name.toLowerCase()));
+          const bg = isSubscribed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)';
+          const color = isSubscribed ? 'var(--accent-green)' : 'var(--text-muted)';
+          const border = isSubscribed ? '1px solid var(--accent-green)' : '1px solid var(--border-color)';
+          const check = isSubscribed ? '✅ ' : '❌ ';
+          return `<span style="padding:4px 8px; border-radius:6px; font-size:0.75rem; background:${bg}; color:${color}; border:${border}; font-weight:bold;">${check}${p}</span>`;
+        }).join(' ');
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <span class="item-name" style="font-size:1rem;">🎬 ${work.title}</span>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${platformBadges}</div>
+            </div>
+            <button class="action-btn btn-delete" onclick="deleteWork(${work.id})">削除</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // マスコットのアドバイスロジック
+    function updateMascot() {
+      const face = document.getElementById('mascot-face');
+      const msg = document.getElementById('mascot-msg');
+
+      let total = 0;
+      subs.forEach(sub => total += sub.price);
+
+      let unusedCount = 0;
+      subs.forEach(sub => {
+        if (sub.lastUsed) {
+          const diff = -getDaysDiff(sub.lastUsed);
+          if (diff >= 30) unusedCount++;
+        }
+      });
+
+      let urgentRenewal = false;
+      subs.forEach(sub => {
+        if (sub.renewal) {
+          const diff = getDaysDiff(sub.renewal);
+          if (diff >= 0 && diff <= 3) urgentRenewal = true;
+        }
+      });
+
+      // タブごとのセリフ分岐
+      if (currentTab === 'bookmarks') {
+        face.innerText = '🤔';
+        if (works.length === 0) {
+          msg.innerText = '「見たい映画や聴きたい音楽を登録してみてコン！今のサブスクで足りてるか、それとも無駄があるか暴いてみせるコン！」';
+        } else {
+          msg.innerText = '「ブックマークを元に、どのサブスクが本当に価値があるか計算したコン！下のレポートを読んでみるコン！」';
+        }
+        return;
+      }
+
+      // サブスク管理タブのセリフ分岐
+      if (subs.length === 0) {
+        face.innerText = '🦊';
+        msg.innerText = '「お助け狐だコン！まずは今使っているサブスクを上のフォームから登録してみてね。毎月の固定費のリアルを視覚化するコン！」';
+      } else if (unusedCount > 0) {
+        face.innerText = '🦊💢';
+        msg.innerText = `「おのれ無駄遣い…！1ヶ月以上使っていないサブスクが ${unusedCount} 個もあるコン！お財布の血が流れてるコン、すぐ『解約手順ボタン』を押すコン！」`;
+      } else if (urgentRenewal) {
+        face.innerText = '🦊⏰';
+        msg.innerText = '「期限が迫ってるサブスクがあるコン！自動更新されたくないなら、カレンダーにメモするか、今すぐ解約手続きに踏み切るコン！」';
+      } else if (total > 6000) {
+        face.innerText = '🦊💰';
+        msg.innerText = `「月額合計が ${total.toLocaleString()}円…！なかなか育ってきたコンね。本当に全部毎日フル活用できてるか、一度仕分けしてみてもいいかもコン。」`;
+      } else {
+        face.innerText = '🦊✨';
+        msg.innerText = '「無駄のない素晴らしい管理状態だコン！この調子で賢くサブスクライフを楽しもうコン！」';
+      }
+    }
+
+    // アルゴリズム: 作品に基づくサブスクの最適化ロジック
+    function runOptimization() {
+      const reportDiv = document.getElementById('optimization-report');
+      
+      if (subs.length === 0 && works.length === 0) {
+        reportDiv.innerText = 'サブスクと作品ブックマークを登録すると、ここに診断結果が出るコン。';
+        return;
+      }
+      if (works.length === 0) {
+        reportDiv.innerText = '観たい作品を登録すると、現在契約中のサブスクの必要性をチェックできるコン。';
+        return;
+      }
+
+      // ユーザーのブックマーク作品を網羅するのに「実際に使われているプラットフォーム」を算出
+      let neededPlatforms = new Set();
+      works.forEach(w => {
+        w.platforms.forEach(p => neededPlatforms.add(p));
+      });
+
+      // 現在契約しているサブスクの中で、どの作品にも引っかかっていないものを炙り出す
+      let uselessSubs = [];
+      subs.forEach(sub => {
+        let isNeeded = false;
+        neededPlatforms.forEach(p => {
+          if (sub.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(s.name.toLowerCase())) {
+            isNeeded = true;
+          }
+        });
+        if (!isNeeded) {
+          uselessSubs.push(sub);
+        }
+      });
+
+      // レポート文作成
+      let reportHTML = '';
+      if (uselessSubs.length > 0) {
+        let totalWaste = uselessSubs.reduce((sum, s) => sum + s.price, 0);
+        reportHTML = `🔥 <b>断捨離チャンスだコン！</b><br>
+        あなたが観たい作品リストには、<b>[ ${uselessSubs.map(s => s.name).join(', ')} ]</b> で配信されている作品が1つも含まれていないコン。<br>
+        これらを解約すると、毎月 <b>${totalWaste.toLocaleString()}円</b> も浮くコン！浮いたお金で別の見たい作品があるサブスクに1ヶ月だけ入る方が圧倒的にお得コン！`;
+      } else {
+        reportHTML = `✨ <b>今のところ完璧な布陣コン！</b><br>
+        現在登録されている「見たい作品」は、あなたが契約しているサブスクのどれかでカバーできている、または無駄な契約は見当たらないコン！このまま維持して楽しむコン。`;
+      }
+
+      // カバーできていない作品の通知
+      let uncoverdWorks = [];
+      works.forEach(w => {
+        let isCovered = false;
+        w.platforms.forEach(p => {
+          subs.forEach(s => {
+            if (s.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(s.name.toLowerCase())) {
+              isCovered = true;
+            }
+          });
+        });
+        if (!isCovered) {
+          uncoverdWorks.push(w);
+        }
+      });
+
+      if (uncoverdWorks.length > 0) {
+        reportHTML += `<br><br>💡 <b>追加のアドバイス:</b><br>
+        まだ未契約のプラットフォームでしか見られない作品が ${uncoverdWorks.length} 個（「${uncoverdWorks[0].title}」など）あるコン。
+        今使っていないサブスクを1つ解約して、その予算をこっちに回すのがスマートな選択コン！`;
+      }
+
+      reportDiv.innerHTML = reportHTML;
+    }
+
+    // 初回実行
+    saveAndRender();
   </script>
 </body>
 </html>
