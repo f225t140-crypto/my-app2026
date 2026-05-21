@@ -1,100 +1,255 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subly - Futuristic Subscription Manager</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubscManager - サブスク最適化アプリ</title>
+  <style>
+    /* 黒・白・赤・紫を基調としたスタイリッシュなUI */
+    :root {
+      --bg-color: #0d0d0d;
+      --card-bg: #1a1a1a;
+      --text-color: #f2f2f2;
+      --primary: #8a2be2; /* 紫 */
+      --accent: #e63946;  /* 赤 */
+      --border: #333;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    /* マスコットエリア */
+    .mascot-area {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mascot-img {
+      width: 80px;
+      height: 80px;
+      background-color: var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      text-align: center;
+      border: 2px solid var(--primary);
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: #222;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      font-weight: bold;
+    }
+
+    /* フォームエリア */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    input {
+      padding: 10px;
+      background: #2a2a2a;
+      border: 1px solid var(--border);
+      color: white;
+      border-radius: 6px;
+    }
+
+    button {
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    /* サブスク一覧リスト */
+    .total-cost {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      text-align: right;
+    }
+
+    .sub-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .sub-item.warning {
+      border-left-color: var(--accent);
+    }
+
+    .delete-btn {
+      background: var(--accent);
+      padding: 8px 12px;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="logo">
-                <h1><i class="fas fa-bolt"></i> Subly</h1>
-            </div>
-            <div class="stats-summary">
-                <div class="stat-item">
-                    <span class="label">Monthly Total</span>
-                    <span id="monthly-total" class="value">¥0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="label">Annual Total</span>
-                    <span id="annual-total" class="value">¥0</span>
-                </div>
-            </div>
-            <button id="add-sub-btn" class="btn-primary">
-                <i class="fas fa-plus"></i> Add New
-            </button>
-        </header>
 
-        <main>
-            <section class="dashboard">
-                <div class="chart-container card">
-                    <h3>Spending Analysis</h3>
-                    <canvas id="category-chart"></canvas>
-                </div>
-                <div class="list-container">
-                    <div class="list-header">
-                        <h3>Your Subscriptions</h3>
-                        <div class="filters">
-                            <!-- Placeholder for future filters -->
-                        </div>
-                    </div>
-                    <div id="subscription-list" class="subscription-grid">
-                        <!-- Subscription cards will be rendered here -->
-                    </div>
-                </div>
-            </section>
-        </main>
+  <div class="container">
+    <!-- マスコットとセリフ -->
+    <div class="mascot-area">
+      <div class="mascot-img" id="mascot-img">キャラ<br>画像</div>
+      <div class="speech-bubble" id="speech-bubble">
+        ここにマスコットのアドバイスが表示されるよ！
+      </div>
     </div>
 
-    <!-- Modal for Add/Edit -->
-    <div id="sub-modal" class="modal">
-        <div class="modal-content card">
-            <span class="close-btn">&times;</span>
-            <h2 id="modal-title">Add Subscription</h2>
-            <form id="sub-form">
-                <input type="hidden" id="sub-id">
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" required placeholder="Netflix, Spotify, etc.">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="amount">Amount</label>
-                        <input type="number" id="amount" required min="0" placeholder="1000">
-                    </div>
-                    <div class="form-group">
-                        <label for="cycle">Billing Cycle</label>
-                        <select id="cycle">
-                            <option value="monthly">Monthly</option>
-                            <option value="yearly">Yearly</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="category">Category</label>
-                    <select id="category">
-                        <option value="Entertainment">Entertainment</option>
-                        <option value="Productivity">Productivity</option>
-                        <option value="Education">Education</option>
-                        <option value="Health">Health</option>
-                        <option value="Others">Others</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="date">Next Billing Date</label>
-                    <input type="date" id="date">
-                </div>
-                <button type="submit" class="btn-submit">Save Subscription</button>
-            </form>
-        </div>
+    <!-- 登録フォーム -->
+    <div class="form-group">
+      <h3>新しいサブスクを登録</h3>
+      <input type="text" id="sub-name" placeholder="サービス名 (例: Netflix)">
+      <input type="number" id="sub-cost" placeholder="月額 (例: 1500)">
+      <label style="font-size: 0.9rem; color: #aaa;">最後に利用した日:</label>
+      <input type="date" id="sub-last-used">
+      <button onclick="addSubscription()">登録する</button>
     </div>
 
-    <script src="js/storage.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/app.js"></script>
+    <!-- 合計金額とリスト -->
+    <div class="total-cost" id="total-cost">今月の合計: 0円</div>
+    <div id="sub-list"></div>
+  </div>
+
+  <script>
+    // LocalStorageからデータを取得（なければ空の配列）
+    let subscriptions = JSON.parse(localStorage.getItem('subs')) || [];
+
+    // 画面の更新処理
+    function render() {
+      const listElement = document.getElementById('sub-list');
+      const totalElement = document.getElementById('total-cost');
+      const speechBubble = document.getElementById('speech-bubble');
+      
+      listElement.innerHTML = '';
+      let totalCost = 0;
+      let unusedCount = 0;
+      const today = new Date();
+
+      subscriptions.forEach((sub, index) => {
+        totalCost += Number(sub.cost);
+        let isWarning = false;
+
+        // 30日以上使っていないかチェック
+        if (sub.lastUsed) {
+          const lastDate = new Date(sub.lastUsed);
+          const diffDays = (today - lastDate) / (1000 * 60 * 60 * 24);
+          if (diffDays > 30) {
+            isWarning = true;
+            unusedCount++;
+          }
+        }
+
+        // リスト要素の生成
+        const item = document.createElement('div');
+        item.className = `sub-item ${isWarning ? 'warning' : ''}`;
+        item.innerHTML = `
+          <div>
+            <strong>${sub.name}</strong><br>
+            <span style="font-size: 0.8rem; color: #aaa;">
+              月額: ${sub.cost}円 | 最終利用: ${sub.lastUsed || '未設定'}
+            </span>
+            ${isWarning ? '<br><span style="color: var(--accent); font-size: 0.8rem;">⚠️ 1ヶ月以上使っていません！</span>' : ''}
+          </div>
+          <button class="delete-btn" onclick="deleteSubscription(${index})">削除</button>
+        `;
+        listElement.appendChild(item);
+      });
+
+      totalElement.innerText = `今月の合計: ${totalCost}円`;
+
+      // マスコットのロジック（状態に合わせてセリフと色を変化）
+      if (unusedCount > 0) {
+        speechBubble.innerText = `警告！1ヶ月以上放置してるサブスクが ${unusedCount} 個あるよ。解約を検討しよう！`;
+        speechBubble.style.borderLeftColor = 'var(--accent)';
+      } else if (totalCost > 5000) {
+        speechBubble.innerText = `今月は ${totalCost} 円かぁ。結構いってるから見直すのもアリかもね。`;
+        speechBubble.style.borderLeftColor = 'var(--primary)';
+      } else if (subscriptions.length === 0) {
+        speechBubble.innerText = `まずは利用しているサブスクを登録してみて！`;
+        speechBubble.style.borderLeftColor = 'var(--primary)';
+      } else {
+        speechBubble.innerText = `完璧な管理だね！無駄のないサブスクライフ！`;
+        speechBubble.style.borderLeftColor = 'var(--primary)';
+      }
+    }
+
+    // サブスクの追加
+    function addSubscription() {
+      const name = document.getElementById('sub-name').value;
+      const cost = document.getElementById('sub-cost').value;
+      const lastUsed = document.getElementById('sub-last-used').value;
+
+      if (!name || !cost) {
+        alert('サービス名と月額は入力必須です！');
+        return;
+      }
+
+      subscriptions.push({ name, cost, lastUsed });
+      saveData();
+      
+      // 入力欄をクリア
+      document.getElementById('sub-name').value = '';
+      document.getElementById('sub-cost').value = '';
+      document.getElementById('sub-last-used').value = '';
+    }
+
+    // サブスクの削除
+    function deleteSubscription(index) {
+      subscriptions.splice(index, 1);
+      saveData();
+    }
+
+    // LocalStorageへ保存して再描画
+    function saveData() {
+      localStorage.setItem('subs', JSON.stringify(subscriptions));
+      render();
+    }
+
+    // 初回読み込み時の描画
+    render();
+  </script>
 </body>
 </html>
